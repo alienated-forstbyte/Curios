@@ -1,0 +1,71 @@
+[
+  {
+    "id": "clock",
+    "type": "clock",
+    "label": "Clock",
+    "icon": "",
+    "class": "clock",
+    "background": "#f6d365",
+    "foreground": "#101317"
+  },
+  {
+    "id": "wifi",
+    "type": "command",
+    "label": "Wi-Fi",
+    "icon": "",
+    "class": "wifi",
+    "exec": "/home/atk_hypothermya/.config/waybar/scripts/wifi.sh",
+    "command": "nm-connection-editor",
+    "background": "#7bdff2",
+    "foreground": "#101317"
+  },
+  {
+    "id": "bluetooth",
+    "type": "command",
+    "label": "Bluetooth",
+    "icon": "",
+    "class": "bluetooth",
+    "exec": "/home/atk_hypothermya/.config/waybar/scripts/bluetooth.sh",
+    "command": "blueman-manager",
+    "background": "#b2f7a5",
+    "foreground": "#101317"
+  },
+  {
+    "id": "memory",
+    "type": "memory",
+    "label": "Memory",
+    "icon": "",
+    "class": "memory",
+    "background": "#cdb4db",
+    "foreground": "#101317"
+  },
+  {
+    "id": "battery",
+    "type": "battery",
+    "label": "Battery",
+    "icon": "",
+    "class": "battery",
+    "background": "#b8f2e6",
+    "foreground": "#101317"  },
+  {
+    "id": "volume",
+    "type": "static",
+    "label": "Volume",
+    "icon": "󰕾",
+    "class": "volume",
+    "text": "󰕾 Volume",
+    "tooltip": "Open volume controls",
+    "command": "pavucontrol",
+    "background": "#ff9f5a",
+    "foreground": "#101317"  },
+  {
+    "id": "clipboard",
+    "type": "clipboard",
+    "label": "Clipboard",
+    "icon": "📋",
+    "class": "clipboard",
+    "command": "/usr/bin/env python3 /home/atk_hypothermya/Herta/curio/clipboard/clipboard.py show --menu",
+    "background": "#fff2a8",
+    "foreground": "#101317"
+  }
+]

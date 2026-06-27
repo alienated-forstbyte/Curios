@@ -1,0 +1,11 @@
+[Unit]
+Description=Clipboard history watcher
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/env python3 /home/atk_hypothermya/Herta/curio/clipboard/clipboard.py watch
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,19 @@
+// Copy this into your Waybar config and update PROJECT_DIR if needed.
+//
+// Add "custom/rotating" to modules-left, modules-center, or modules-right.
+{
+  "custom/rotating": {
+    "exec": "PROJECT_DIR/scripts/rotating_waybar.py show --window-size 5",
+    "return-type": "json",
+    "interval": 10,
+    "signal": 8,
+    "restart-interval": 1,
+    "on-click": "PROJECT_DIR/scripts/rotating_waybar.py next --refresh-signal 8",
+    "on-click-right": "PROJECT_DIR/scripts/rotating_waybar.py prev --refresh-signal 8",
+    "on-click-middle": "PROJECT_DIR/scripts/rotating_waybar.py run",
+    "on-scroll-up": "PROJECT_DIR/scripts/rotating_waybar.py next --refresh-signal 8",
+    "on-scroll-down": "PROJECT_DIR/scripts/rotating_waybar.py prev --refresh-signal 8",
+    "on-click-backward": "PROJECT_DIR/scripts/rotating_waybar.py popup",
+    "tooltip": true
+  }
+}
