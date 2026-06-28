@@ -1,25 +1,18 @@
-// Copy this into your Waybar config.
-// Replace PROJECT_DIR with the full path to the rotating-waybar project.
-//
-// Scroll    → switch between plugins (e.g. network ↔ others)
-// Left/right click → navigate services within the active plugin
-// Middle click → run the current item's command
-// Back click → popup picker
-//
-// Requires: python3 and podman (or docker) on the host.
+// Direct Waybar config (no containers).
+// Paste into your Waybar config and add "custom/network" to modules-left/center/right.
 {
-  "custom/rotating": {
-    "exec": "cd PROJECT_DIR && python3 scripts/waybar-discover.py status",
+  "custom/network": {
+    "exec": "cd /home/atk_hypothermya/Herta/curio/network-waybar && python3 scripts/rotating_waybar.py show --window-size 1",
     "return-type": "json",
     "interval": 10,
     "signal": 8,
     "restart-interval": 1,
-    "on-click": "cd PROJECT_DIR && python3 scripts/waybar-discover.py plugin-next",
-    "on-click-right": "cd PROJECT_DIR && python3 scripts/waybar-discover.py plugin-prev",
-    "on-click-middle": "cd PROJECT_DIR && python3 scripts/waybar-discover.py run",
-    "on-scroll-up": "cd PROJECT_DIR && python3 scripts/waybar-discover.py prev",
-    "on-scroll-down": "cd PROJECT_DIR && python3 scripts/waybar-discover.py next",
-    "on-click-backward": "cd PROJECT_DIR && python3 scripts/waybar-discover.py popup",
+    "on-click": "cd /home/atk_hypothermya/Herta/curio/network-waybar && python3 scripts/rotating_waybar.py next --refresh-signal 8",
+    "on-click-right": "cd /home/atk_hypothermya/Herta/curio/network-waybar && python3 scripts/rotating_waybar.py prev --refresh-signal 8",
+    "on-click-middle": "cd /home/atk_hypothermya/Herta/curio/network-waybar && python3 scripts/rotating_waybar.py run --refresh-signal 8",
+    "on-scroll-up": "cd /home/atk_hypothermya/Herta/curio/network-waybar && python3 scripts/rotating_waybar.py next --refresh-signal 8",
+    "on-scroll-down": "cd /home/atk_hypothermya/Herta/curio/network-waybar && python3 scripts/rotating_waybar.py prev --refresh-signal 8",
+    "on-click-backward": "cd /home/atk_hypothermya/Herta/curio/network-waybar && scripts/rotating-waybar-popup",
     "tooltip": true
   }
 }

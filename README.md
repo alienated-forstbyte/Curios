@@ -19,38 +19,28 @@ The rotating Waybar modules (`network-waybar` and `utility-waybar`) share a comm
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                   Waybar                                 │
-│  ┌──────────────────────────────────────────────────┐   │
-│  │ custom/rotating module (waybar-discover.py)       │   │
-│  │  - polls every 10s                                │   │
-│  │  - reads state.json for active plugin index       │   │
-│  │  - sends commands via Unix socket or docker exec  │   │
-│  └────────────┬─────────────────────────────────────┘   │
-└───────────────┼─────────────────────────────────────────┘
-                │
-    ┌───────────┴───────────┐
-    │                       │
-┌───▼────────────┐  ┌──────▼───────────┐
-│ network-waybar │  │ utility-waybar   │
-│ (container)    │  │ (container)      │
-│                │  │                  │
-│ waybar-daemon  │  │ waybar-daemon    │
-│ (Unix socket)  │  │ (Unix socket)    │
-│                │  │                  │
-│ rotating_waybar│  │ rotating_waybar  │
-│ .py (CLI)     │  │ .py (CLI)        │
-└────────────────┘  └──────────────────┘
+│  ┌──────────────────────────┐ ┌──────────────────────┐  │
+│  │ custom/network           │ │ custom/utility       │  │
+│  │  - polls every 10s      │ │  - polls every 10s   │  │
+│  │  - runs rotating_waybar │ │  - runs rotating_wayb│  │
+│  │    .py directly          │ │    ar.py directly     │  │
+│  └──────────────────────────┘ └──────────────────────┘  │
+└───────────────┬────────────────────┬────────────────────┘
+                │                    │
+                ▼                    ▼
+       network-waybar/        utility-waybar/
+       (scripts + JSON)       (scripts + JSON)
 ```
 
-- **`waybar-discover.py`** runs on the host (not in a container). It scans running containers labeled `waybar.module`, rotates between them, and communicates with each via a Unix domain socket (or falls back to `docker exec`).
-- **`waybar-daemon.py`** runs inside each container. It caches service data in a background thread and responds to commands over a Unix socket, so Waybar queries never block on slow service resolution.
-- **`rotating_waybar.py`** is the CLI entry point. It reads `services.json` definitions, resolves live values (clock, memory, battery, subprocess commands), and outputs Waybar JSON.
+- **`rotating_waybar.py`** is the CLI entry point. It reads `services.json` definitions, resolves live values (clock, memory, battery, subprocess commands), and outputs Waybar JSON. Runs briefly each poll cycle and exits — zero persistent memory.
 - **`items.json`** defines the static labels/icons/commands used by the popup launcher.
 - **`rotating_waybar_lib/`** is a shared Python library providing services resolution, state persistence, and Pango rendering.
+- **`waybar-discover.py`** and **`waybar-daemon.py`** are for the containerized setup only (see the `containerized` git branch).
 
 ### Two deployment modes
 
-1. **Containerized** (default): Each module runs in a Podman/Docker container with `waybar.module` labels. `waybar-discover.py` auto-discovers them on the host.
-2. **Direct**: Point Waybar's `exec` at `rotating_waybar.py` directly and configure click handlers for `next`/`prev`/`run` actions. No containers needed.
+1. **Direct** (current on `decontainerized`): Waybar calls `rotating_waybar.py` directly. No containers, no daemons, no Docker.
+2. **Containerized** (on the `containerized` branch): Each module runs in a Podman/Docker container with a persistent Unix socket daemon. `waybar-discover.py` auto-discovers containers and aggregates them.
 
 ### Clipboard module
 

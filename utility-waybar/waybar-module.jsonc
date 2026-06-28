@@ -1,3 +1,18 @@
-// The same custom/rotating module already handles all plugins.
-// No additional Waybar config needed — just start this container
-// and it will auto-discover alongside network-waybar.
+// Direct Waybar config (no containers).
+// Paste into your Waybar config and add "custom/utility" to modules-left/center/right.
+{
+  "custom/utility": {
+    "exec": "cd /home/atk_hypothermya/Herta/curio/utility-waybar && python3 scripts/rotating_waybar.py show --window-size 1",
+    "return-type": "json",
+    "interval": 10,
+    "signal": 8,
+    "restart-interval": 1,
+    "on-click": "cd /home/atk_hypothermya/Herta/curio/utility-waybar && python3 scripts/rotating_waybar.py next --refresh-signal 8",
+    "on-click-right": "cd /home/atk_hypothermya/Herta/curio/utility-waybar && python3 scripts/rotating_waybar.py prev --refresh-signal 8",
+    "on-click-middle": "cd /home/atk_hypothermya/Herta/curio/utility-waybar && python3 scripts/rotating_waybar.py run --refresh-signal 8",
+    "on-scroll-up": "cd /home/atk_hypothermya/Herta/curio/utility-waybar && python3 scripts/rotating_waybar.py next --refresh-signal 8",
+    "on-scroll-down": "cd /home/atk_hypothermya/Herta/curio/utility-waybar && python3 scripts/rotating_waybar.py prev --refresh-signal 8",
+    "on-click-backward": "cd /home/atk_hypothermya/Herta/curio/utility-waybar && scripts/rotating-waybar-popup",
+    "tooltip": true
+  }
+}
