@@ -13,7 +13,7 @@ case "${1:-help}" in
   up|start)
     # Start the container with host networking and necessary volume mounts
     # for D-Bus (NetworkManager), Tailscale socket, and state persistence
-    $CMD run -d --name rotating-waybar --network host --userns=keep-id \
+    $CMD run -d --name rotating-waybar --network host \
       --security-opt label=disable \
       --label waybar.module=network \
       -v /run/dbus/system_bus_socket:/run/dbus/system_bus_socket \
