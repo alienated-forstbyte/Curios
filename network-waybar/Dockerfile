@@ -11,7 +11,8 @@ RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.21/community" >> /etc/apk/rep
     networkmanager \
     networkmanager-cli \
     python3 \
-    tailscale
+    tailscale \
+    tzdata
 
 COPY items.json services.json /app/
 COPY scripts/ /app/scripts/

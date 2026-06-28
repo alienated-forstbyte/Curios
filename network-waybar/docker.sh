@@ -20,7 +20,9 @@ case "${1:-help}" in
       -v /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock \
       -v "$HOME/.local/state/rotating-waybar:$HOME/.local/state/rotating-waybar:Z" \
       -v "$HOME/.config/waybar/scripts:$HOME/.config/waybar/scripts:Z" \
+      -v /etc/localtime:/etc/localtime:ro \
       -e HOME="$HOME" \
+      -e TZ=Asia/Kolkata \
       rotating-waybar
     ;;
   down|stop)

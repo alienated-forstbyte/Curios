@@ -15,5 +15,7 @@ services:
       - /home/atk_hypothermya/.local/state/rotating-waybar:/home/atk_hypothermya/.local/state/rotating-waybar:Z
       - /home/atk_hypothermya/.local/share/clipboard/history.json:/home/atk_hypothermya/.local/share/clipboard/history.json:ro
       - /home/atk_hypothermya/.local/state/waybar-daemon/utility:/tmp/waybar-daemon:Z
+      - /etc/localtime:/etc/localtime:ro
     environment:
       - HOME=/home/atk_hypothermya
+      - TZ=Asia/Kolkata

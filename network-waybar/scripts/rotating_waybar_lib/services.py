@@ -94,6 +94,8 @@ def resolve_services(service_defs: list[dict[str, Any]]) -> list[dict[str, Any]]
             item = command_service(service)
         elif service_type == "clipboard":
             item = clipboard_service(service)
+        elif service_type == "tailscale":
+            item = tailscale_service(service)
         else:
             item = static_service(service)
         resolved.append(item)
@@ -221,6 +223,70 @@ def command_service(service: dict[str, Any]) -> dict[str, Any]:
     text = str(payload.get("text") or service.get("label") or service["id"])
     tooltip = str(payload.get("tooltip") or service.get("label") or service["id"])
     return with_visuals(service, {"text": text, "tooltip": tooltip})
+
+
+def tailscale_service(service: dict[str, Any]) -> dict[str, Any]:
+    """Show Tailscale connection status and current exit node in Waybar."""
+    try:
+        result = subprocess.run(
+            ["tailscale", "status", "--json"],
+            capture_output=True, text=True, timeout=10, check=False,
+        )
+    except FileNotFoundError:
+        return with_visuals(service, {
+            "text": f"{service.get('icon', '')} ?",
+            "tooltip": "tailscale not installed",
+        })
+    except subprocess.TimeoutExpired:
+        return with_visuals(service, {
+            "text": f"{service.get('icon', '')} ?",
+            "tooltip": "tailscale status timed out",
+        })
+
+    if result.returncode != 0:
+        return with_visuals(service, {
+            "text": f"{service.get('icon', '')} Off",
+            "tooltip": "Tailscale is not running",
+        })
+
+    try:
+        data = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return with_visuals(service, {
+            "text": f"{service.get('icon', '')} ?",
+            "tooltip": "failed to parse tailscale status",
+        })
+
+    self_data = data.get("Self") or {}
+    online = self_data.get("Online", False)
+    hostname = self_data.get("DNSName", "").rstrip(".")
+
+    # Find active exit node
+    exit_node_name = ""
+    exit_node_ip = ""
+    for peer_id, peer in data.get("Peer", {}).items():
+        if peer.get("ExitNode"):
+            exit_node_name = peer.get("DNSName", "").rstrip(".")
+            exit_node_ip = (peer.get("TailscaleIPs") or [""])[0]
+            break
+
+    icon = str(service.get("icon", "")).strip()
+
+    if online:
+        if exit_node_name:
+            node_label = exit_node_name.split(".")[0] if "." in exit_node_name else exit_node_name
+            text = f"{icon} {node_label}"
+            tooltip = f"Tailscale: Connected via {exit_node_name}\nIP: {exit_node_ip}"
+        else:
+            host_label = hostname.split(".")[0] if "." in hostname else hostname
+            text = f"{icon} {host_label}"
+            tooltip = f"Tailscale: Connected as {hostname}"
+        return with_visuals(service, {"text": text, "tooltip": tooltip})
+    else:
+        return with_visuals(service, {
+            "text": f"{icon} Off",
+            "tooltip": "Tailscale is not connected",
+        })
 
 
 def with_visuals(service: dict[str, Any], item: dict[str, Any]) -> dict[str, Any]:

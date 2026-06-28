@@ -6,7 +6,8 @@ LABEL waybar.description="Clock, memory, battery, clipboard & terminal launcher"
 RUN apk add --no-cache \
     bash \
     jq \
-    python3
+    python3 \
+    tzdata
 
 COPY items.json services.json /app/
 COPY scripts/ /app/scripts/

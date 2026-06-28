@@ -23,12 +23,11 @@
   },
   {
     "id": "tailscale",
-    "type": "command",
+    "type": "tailscale",
     "label": "Tailscale",
     "icon": "",
     "class": "tailscale",
-    "exec": "/home/atk_hypothermya/.config/waybar/scripts/tailscale.sh",
-    "command": "tailscale status",
+    "command": "/home/atk_hypothermya/.config/waybar/scripts/tailscale-menu.sh",
     "background": "#cdb4db",
     "foreground": "#101317"
   }
