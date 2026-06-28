@@ -1,0 +1,37 @@
+[
+  {
+    "text": "Clock",
+    "icon": "󰥔",
+    "tooltip": "Open calendar",
+    "class": "clock",
+    "command": "kitty -e cal"
+  },
+  {
+    "text": "Memory",
+    "icon": "",
+    "tooltip": "Open system monitor",
+    "class": "memory",
+    "command": "kitty -e htop"
+  },
+  {
+    "text": "Battery",
+    "icon": "",
+    "tooltip": "Open power settings",
+    "class": "battery",
+    "command": "xfce4-power-manager-settings"
+  },
+  {
+    "text": "Clipboard",
+    "icon": "",
+    "tooltip": "View clipboard history",
+    "class": "clipboard",
+    "command": "kitty -e vim ~/.local/share/clipboard/history.json"
+  },
+  {
+    "text": "Terminal",
+    "icon": "",
+    "tooltip": "Open terminal",
+    "class": "terminal",
+    "command": "kitty"
+  }
+]

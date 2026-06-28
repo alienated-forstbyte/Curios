@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Popup launcher for a rotating waybar module.
+# Shows all items from items.json in rofi/wofi/fuzzel and runs the selected command.
+set -euo pipefail
+
+project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+items_file="$project_dir/items.json"
+
+# Allow Waybar or the user to point the popup at a different items file.
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --items)
+      items_file="$2"
+      shift 2
+      ;;
+    *)
+      printf 'Unknown argument: %s\n' "$1" >&2
+      exit 2
+      ;;
+  esac
+done
+
+if ! command -v python3 >/dev/null 2>&1; then
+  printf 'python3 is required\n' >&2
+  exit 1
+fi
+
+# Build a tab-separated menu (index + label) from items.json using an inline Python script
+menu_data="$(python3 - "$items_file" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+items = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+for index, item in enumerate(items):
+    icon = str(item.get("icon", "")).strip()
+    text = str(item.get("text", "")).strip()
+    label = " ".join(part for part in (icon, text) if part)
+    print(f"{index}\t{label}")
+PY
+)"
+
+pick=""
+status=0
+# Prefer graphical launchers (rofi -> wofi -> fuzzel), but print the list if no display is available
+if [[ -z "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]]; then
+  printf '%s\n' "$menu_data"
+  exit 0
+elif command -v rofi >/dev/null 2>&1; then
+  set +e
+  pick="$(printf '%s\n' "$menu_data" | cut -f2- | rofi -dmenu -p rotating)"
+  status=$?
+  set -e
+elif command -v wofi >/dev/null 2>&1; then
+  set +e
+  pick="$(printf '%s\n' "$menu_data" | cut -f2- | wofi --dmenu --prompt rotating)"
+  status=$?
+  set -e
+elif command -v fuzzel >/dev/null 2>&1; then
+  set +e
+  pick="$(printf '%s\n' "$menu_data" | cut -f2- | fuzzel --dmenu --prompt 'rotating> ')"
+  status=$?
+  set -e
+else
+  printf '%s\n' "$menu_data"
+  exit 0
+fi
+
+# If the user cancelled, just print the list and exit cleanly
+if [[ "$status" -ne 0 ]]; then
+  printf '%s\n' "$menu_data"
+  exit 0
+fi
+
+[[ -n "$pick" ]] || exit 0
+
+# Match the selected label back to the JSON item and launch its command
+python3 - "$items_file" "$pick" <<'PY'
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+items = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+pick = sys.argv[2]
+
+for item in items:
+    icon = str(item.get("icon", "")).strip()
+    text = str(item.get("text", "")).strip()
+    label = " ".join(part for part in (icon, text) if part)
+    if label == pick:
+        command = str(item.get("command", "")).strip()
+        if command:
+            subprocess.Popen(command, shell=True)
+        break
+PY

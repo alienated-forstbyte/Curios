@@ -1,0 +1,3 @@
+// The same custom/rotating module already handles all plugins.
+// No additional Waybar config needed — just start this container
+// and it will auto-discover alongside network-waybar.

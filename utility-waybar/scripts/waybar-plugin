@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Container entrypoint for a waybar plugin.
+# Called by the host-side waybar-discover.py via docker exec or socket IPC.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+ACTION="${1:-status}"
+SERVICES="${2:-/app/services.json}"
+WINDOW_SIZE=1
+STATE_FILE="${STATE_FILE:-/app/state.json}"
+
+# Route the action to the rotating_waybar.py CLI or popup launcher
+case "$ACTION" in
+  status)
+    # Return Waybar JSON for the current service
+    exec python3 /app/scripts/rotating_waybar.py show --window-size "$WINDOW_SIZE" --services "$SERVICES" --state "$STATE_FILE"
+    ;;
+  next|prev)
+    # Rotate the carousel forward/backward
+    exec python3 /app/scripts/rotating_waybar.py "$ACTION" --services "$SERVICES" --state "$STATE_FILE"
+    ;;
+  get-command)
+    # Return the launch command for the current service
+    exec python3 /app/scripts/rotating_waybar.py "$ACTION" --services "$SERVICES" --state "$STATE_FILE"
+    ;;
+  get-command-middle)
+    # Return the launch command for the middle service in the window
+    exec python3 /app/scripts/rotating_waybar.py "$ACTION" --services "$SERVICES" --state "$STATE_FILE"
+    ;;
+  run)
+    # Execute the current service's command
+    exec python3 /app/scripts/rotating_waybar.py "$ACTION" --services "$SERVICES" --state "$STATE_FILE"
+    ;;
+  popup)
+    # Open the interactive item picker
+    exec /app/scripts/rotating-waybar-popup --items /app/items.json
+    ;;
+  *)
+    echo "Unknown action: $ACTION" >&2
+    exit 1
+    ;;
+esac

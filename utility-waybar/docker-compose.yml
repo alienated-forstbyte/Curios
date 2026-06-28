@@ -1,0 +1,19 @@
+services:
+  utility-waybar:
+    build: .
+    container_name: utility-waybar
+    network_mode: host
+    userns_mode: keep-id
+    restart: unless-stopped
+    security_opt:
+      - label=disable
+    labels:
+      - waybar.module=utility
+      - waybar.description="Clock, memory, battery, clipboard & terminal"
+    volumes:
+      - /sys/class/power_supply:/sys/class/power_supply:ro
+      - /home/atk_hypothermya/.local/state/rotating-waybar:/home/atk_hypothermya/.local/state/rotating-waybar:Z
+      - /home/atk_hypothermya/.local/share/clipboard/history.json:/home/atk_hypothermya/.local/share/clipboard/history.json:ro
+      - /home/atk_hypothermya/.local/state/waybar-daemon/utility:/tmp/waybar-daemon:Z
+    environment:
+      - HOME=/home/atk_hypothermya

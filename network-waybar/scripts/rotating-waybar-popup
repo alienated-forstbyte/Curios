@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Popup launcher for a rotating waybar module.
+# Shows all items from items.json in rofi/wofi/fuzzel and runs the selected command.
 set -euo pipefail
 
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,7 +25,7 @@ if ! command -v python3 >/dev/null 2>&1; then
   exit 1
 fi
 
-# Build a simple "index + label" menu from items.json.
+# Build a tab-separated menu (index + label) from items.json using an inline Python script
 menu_data="$(python3 - "$items_file" <<'PY'
 import json
 import sys
@@ -40,7 +42,7 @@ PY
 
 pick=""
 status=0
-# Prefer graphical launchers, but print the list if no launcher/display works.
+# Prefer graphical launchers (rofi -> wofi -> fuzzel), but print the list if no display is available
 if [[ -z "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]]; then
   printf '%s\n' "$menu_data"
   exit 0
@@ -64,6 +66,7 @@ else
   exit 0
 fi
 
+# If the user cancelled, just print the list and exit cleanly
 if [[ "$status" -ne 0 ]]; then
   printf '%s\n' "$menu_data"
   exit 0
@@ -71,7 +74,7 @@ fi
 
 [[ -n "$pick" ]] || exit 0
 
-# Match the selected label back to the JSON item and run its command.
+# Match the selected label back to the JSON item and launch its command
 python3 - "$items_file" "$pick" <<'PY'
 import json
 import subprocess

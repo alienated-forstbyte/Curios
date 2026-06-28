@@ -10,6 +10,7 @@ DEFAULT_CLIPBOARD_HISTORY = Path.home() / ".local/share/clipboard/history.json"
 
 
 def is_clipboard_history_item(text: str) -> bool:
+    # Filter out stderr noise and tool output that isn't meaningful clipboard content
     normalized = text.strip()
     if not normalized:
         return False
@@ -28,13 +29,29 @@ def is_clipboard_history_item(text: str) -> bool:
     if any(token in lower_text for token in suspicious):
         return False
 
+    # Very long multi-line blocks are usually dumps, not real clipboard content
     if normalized.count("\n") > 8:
         return False
 
     return True
 
 
-def summarize_clipboard_text(text: str, max_length: int = 30) -> str:
+def clipboard_type_icon(text: str) -> str:
+    # Pick a Nerd Font icon based on the type of content in the clipboard entry
+    import re
+    t = text.strip()
+    if re.match(r'^https?://', t):
+        return ""  # link
+    if re.match(r'^/', t) or t.startswith('~'):
+        return ""  # path
+    if t.startswith("<") and ">" in t:
+        return ""  # HTML tag
+    if re.match(r'^[\w/.\-]+\b', t) and ' ' in t:
+        return ""  # shell command
+    return ""  # default clipboard
+
+
+def summarize_clipboard_text(text: str, max_length: int = 50) -> str:
     clean = text.replace("\n", " ").strip()
     if len(clean) > max_length:
         return clean[: max_length - 1].rstrip() + "…"
@@ -65,6 +82,7 @@ def resolve_services(service_defs: list[dict[str, Any]]) -> list[dict[str, Any]]
     """Turn service definitions into live display items."""
     resolved = []
     for service in service_defs:
+        # Each service type knows how to resolve itself from the system
         service_type = str(service.get("type", "static"))
         if service_type == "clock":
             item = clock_service(service)
@@ -92,8 +110,9 @@ def clipboard_service(service: dict[str, Any]) -> dict[str, Any]:
     )
 
     if visible_item:
-        summary = summarize_clipboard_text(visible_item, max_length=30)
-        text = f"{service.get('icon', '📋')} {summary}".strip()
+        icon = clipboard_type_icon(visible_item)
+        summary = summarize_clipboard_text(visible_item)
+        text = f"{icon} {summary}".strip()
         tooltip = visible_item.replace("\n", " ")
     else:
         text = f"{service.get('icon', '📋')} {service.get('label', 'Clipboard')}".strip()

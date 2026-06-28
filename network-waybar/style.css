@@ -1,0 +1,33 @@
+#custom-rotating {
+  padding: 0 12px;
+  margin: 0 4px;
+  border-radius: 8px;
+  color: #e8edf2;
+  background: #2a3138;
+  font-weight: 700;
+}
+
+#custom-rotating.wifi {
+  color: #d8f0ff;
+  background: #273a3f;
+}
+
+#custom-rotating.bluetooth {
+  color: #d8f0ff;
+  background: #27343f;
+}
+
+#custom-rotating.tailscale {
+  color: #e4dcff;
+  background: #363344;
+}
+
+#custom-rotating.tailscale-off {
+  color: #ffd7d7;
+  background: #542d2d;
+}
+
+#custom-rotating.error {
+  color: #ffd7d7;
+  background: #542d2d;
+}

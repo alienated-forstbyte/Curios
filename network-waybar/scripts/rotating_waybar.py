@@ -15,8 +15,10 @@ from rotating_waybar_lib.services import load_service_defs, resolve_services
 from rotating_waybar_lib.state import move_index, read_index, write_index
 
 
+# Project root (parent of scripts/), used to locate services.json items.json etc.
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_SERVICES = PROJECT_DIR / "services.json"
+# State is persisted under XDG_STATE_HOME so it survives container restarts
 STATE_DIR = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
 DEFAULT_STATE = STATE_DIR / "rotating-waybar" / "state.json"
 
@@ -52,7 +54,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "action",
         nargs="?",
-        choices=("show", "show-left", "show-right", "next", "prev", "run", "run-middle", "set"),
+        choices=("show", "show-left", "show-right", "next", "prev", "run", "run-middle", "set", "get-command", "get-command-middle"),
         default="show",
     )
     parser.add_argument("--services", type=Path, default=DEFAULT_SERVICES)
@@ -74,6 +76,8 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+
+    # Arrow indicators shown as separate Waybar modules for left/right click targets
     if args.action == "show-left":
         print(json.dumps({"text": "◀", "tooltip": "Previous service", "class": "rotating-arrow"}, ensure_ascii=False))
         return 0
@@ -82,6 +86,7 @@ def main() -> int:
         print(json.dumps({"text": "▶", "tooltip": "Next service", "class": "rotating-arrow"}, ensure_ascii=False))
         return 0
 
+    # Load service definitions and resolve live values (clock, memory, battery, etc.)
     try:
         service_defs = load_service_defs(args.services)
         services = resolve_services(service_defs)
@@ -91,9 +96,10 @@ def main() -> int:
     if not services:
         fail("No services configured")
 
+    # Read the persisted index so rotation state survives Waybar restarts
     current = read_index(args.state, len(services))
 
-    # Click/scroll handlers only move the saved start index.
+    # Navigation commands: update the saved index and optionally signal Waybar to redraw
     if args.action == "next":
         write_index(args.state, move_index(current, len(services), 1))
         refresh_waybar(args.refresh_signal)
@@ -111,6 +117,20 @@ def main() -> int:
         refresh_waybar(args.refresh_signal)
         return 0
 
+    # Return the launch command for the current (or middle) service
+    if args.action == "get-command":
+        command = str(services[current].get("command", ""))
+        print(command)
+        return 0
+
+    if args.action == "get-command-middle":
+        middle_offset = args.window_size // 2
+        middle_index = (current + middle_offset) % len(services)
+        command = str(services[middle_index].get("command", ""))
+        print(command)
+        return 0
+
+    # Run the command attached to the current (or middle) service
     if args.action == "run":
         command = str(services[current].get("command", ""))
         result = run_command(command)
@@ -118,7 +138,6 @@ def main() -> int:
         return result
 
     if args.action == "run-middle":
-        # For a carousel, run the command of the middle visible service
         middle_offset = args.window_size // 2
         middle_index = (current + middle_offset) % len(services)
         command = str(services[middle_index].get("command", ""))
@@ -126,6 +145,7 @@ def main() -> int:
         refresh_waybar(args.refresh_signal)
         return result
 
+    # Default (show): render the visible window and output Waybar JSON
     print(waybar_window(services, current, max(args.window_size, 1)))
     return 0
 

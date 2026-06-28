@@ -1,0 +1,38 @@
+#custom-rotating {
+  padding: 0 12px;
+  margin: 0 4px;
+  border-radius: 8px;
+  color: #e8edf2;
+  background: #2a3138;
+  font-weight: 700;
+}
+
+#custom-rotating.clock {
+  color: #101317;
+  background: #f0e6d3;
+}
+
+#custom-rotating.memory {
+  color: #101317;
+  background: #d4e4f7;
+}
+
+#custom-rotating.battery {
+  color: #101317;
+  background: #d8f5d8;
+}
+
+#custom-rotating.clipboard {
+  color: #101317;
+  background: #fce4b8;
+}
+
+#custom-rotating.terminal {
+  color: #e8edf2;
+  background: #383c4a;
+}
+
+#custom-rotating.error {
+  color: #ffd7d7;
+  background: #542d2d;
+}

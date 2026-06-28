@@ -1,0 +1,23 @@
+[
+  {
+    "text": "Wifi",
+    "icon": "",
+    "tooltip": "Open network connections",
+    "class": "wifi",
+    "command": "nm-connection-editor"
+  },
+  {
+    "text": "Bluetooth",
+    "icon": "",
+    "tooltip": "Open Bluetooth manager",
+    "class": "bluetooth",
+    "command": "blueman-manager"
+  },
+  {
+    "text": "Tailscale",
+    "icon": "",
+    "tooltip": "Show tailscale status",
+    "class": "tailscale",
+    "command": "tailscale status"
+  }
+]

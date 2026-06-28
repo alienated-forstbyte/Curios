@@ -5,11 +5,14 @@ import json
 from pathlib import Path
 from typing import Any
 
+# Path to the shared history file written by clipboard.py watch
 HISTORY_PATH = Path.home() / ".local/share/clipboard/history.json"
+# Fallback text shown when history is empty
 DEFAULT_TEXT = "Clipboard"
 
 
 def load_history(path: Path) -> list[str]:
+    # Load clipboard history; return empty list if file is missing or corrupt
     if not path.exists():
         return []
     try:
@@ -22,6 +25,7 @@ def load_history(path: Path) -> list[str]:
 
 
 def main() -> int:
+    # Waybar indicator: show the latest clipboard entry (truncated to 30 chars)
     history = load_history(HISTORY_PATH)
     if not history:
         output = {"text": DEFAULT_TEXT, "tooltip": "Clipboard history is empty", "class": "clipboard"}

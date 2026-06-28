@@ -1,0 +1,20 @@
+services:
+  rotating-waybar:
+    build: .
+    container_name: rotating-waybar
+    network_mode: host
+    userns_mode: keep-id
+    restart: unless-stopped
+    security_opt:
+      - label=disable
+    labels:
+      - waybar.module=network
+      - waybar.description="Wi-Fi, Bluetooth & Tailscale"
+    volumes:
+      - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+      - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
+      - /home/atk_hypothermya/.local/state/rotating-waybar:/home/atk_hypothermya/.local/state/rotating-waybar:Z
+      - /home/atk_hypothermya/.config/waybar/scripts:/home/atk_hypothermya/.config/waybar/scripts:Z
+      - /home/atk_hypothermya/.local/state/waybar-daemon/network:/tmp/waybar-daemon:Z
+    environment:
+      - HOME=/home/atk_hypothermya

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "wifi",
+    "type": "command",
+    "label": "Wi-Fi",
+    "icon": "",
+    "class": "wifi",
+    "exec": "/home/atk_hypothermya/.config/waybar/scripts/wifi.sh",
+    "command": "nm-connection-editor",
+    "background": "#7bdff2",
+    "foreground": "#101317"
+  },
+  {
+    "id": "bluetooth",
+    "type": "command",
+    "label": "Bluetooth",
+    "icon": "",
+    "class": "bluetooth",
+    "exec": "/home/atk_hypothermya/.config/waybar/scripts/bluetooth.sh",
+    "command": "blueman-manager",
+    "background": "#b2f7a5",
+    "foreground": "#101317"
+  },
+  {
+    "id": "tailscale",
+    "type": "command",
+    "label": "Tailscale",
+    "icon": "",
+    "class": "tailscale",
+    "exec": "/home/atk_hypothermya/.config/waybar/scripts/tailscale.sh",
+    "command": "tailscale status",
+    "background": "#cdb4db",
+    "foreground": "#101317"
+  }
+]

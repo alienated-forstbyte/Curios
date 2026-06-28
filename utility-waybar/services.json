@@ -1,0 +1,53 @@
+[
+  {
+    "id": "clock",
+    "type": "clock",
+    "label": "Clock",
+    "icon": "󰥔",
+    "class": "clock",
+    "command": "kitty -e cal",
+    "background": "#f0e6d3",
+    "foreground": "#101317"
+  },
+  {
+    "id": "memory",
+    "type": "memory",
+    "label": "Memory",
+    "icon": "",
+    "class": "memory",
+    "command": "kitty -e htop",
+    "background": "#d4e4f7",
+    "foreground": "#101317"
+  },
+  {
+    "id": "battery",
+    "type": "battery",
+    "label": "Battery",
+    "icon": "",
+    "class": "battery",
+    "command": "xfce4-power-manager-settings",
+    "background": "#d8f5d8",
+    "foreground": "#101317"
+  },
+  {
+    "id": "clipboard",
+    "type": "clipboard",
+    "label": "Clipboard",
+    "icon": "",
+    "class": "clipboard",
+    "command": "/home/atk_hypothermya/.config/waybar/scripts/clipboard-picker.sh",
+    "history": "/home/atk_hypothermya/.local/share/clipboard/history.json",
+    "background": "#fce4b8",
+    "foreground": "#101317"
+  },
+  {
+    "id": "terminal",
+    "type": "static",
+    "label": "Terminal",
+    "text": "",
+    "class": "terminal",
+    "command": "kitty",
+    "background": "#383c4a",
+    "foreground": "#e8edf2"
+  }
+]

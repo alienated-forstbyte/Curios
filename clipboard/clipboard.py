@@ -11,12 +11,17 @@ import time
 from pathlib import Path
 from typing import Iterable
 
+# Path to persistent history file (shared with the Waybar indicator script)
 DEFAULT_HISTORY = Path.home() / ".local/share/clipboard/history.json"
+# Maximum number of clipboard entries to keep in history
 MAX_HISTORY = 80
+# Launcher commands to try when showing the interactive picker (in order of preference)
 MENU_COMMANDS = ["wofi", "rofi", "dmenu"]
 
 
 def get_clipboard_paste_command() -> list[str]:
+    # Check for Wayland (wl-paste) first, then fall back to X11 (xclip)
+    # --no-newline avoids trailing newlines that would produce spurious history entries
     if shutil.which("wl-paste"):
         return ["wl-paste", "--no-newline"]
     if shutil.which("xclip"):
@@ -33,6 +38,7 @@ def get_clipboard_copy_command() -> list[str]:
 
 
 def run_command(command: list[str], text: str | None = None) -> str:
+    # Generic helper: pipe optional stdin into a command and capture stdout
     result = subprocess.run(
         command,
         input=text,
@@ -45,16 +51,19 @@ def run_command(command: list[str], text: str | None = None) -> str:
 
 
 def read_clipboard() -> str:
+    # Read whatever text is currently on the system clipboard
     command = get_clipboard_paste_command()
     return run_command(command).rstrip("\n")
 
 
 def write_clipboard(text: str) -> None:
+    # Set the system clipboard to the given text
     command = get_clipboard_copy_command()
     subprocess.run(command, input=text, text=True, check=False)
 
 
 def load_history(path: Path) -> list[str]:
+    # Load the clipboard history JSON file, return empty list if missing or corrupt
     if not path.exists():
         return []
     try:
@@ -67,17 +76,21 @@ def load_history(path: Path) -> list[str]:
 
 
 def save_history(path: Path, history: list[str]) -> None:
+    # Persist clipboard history as a JSON array (newest first)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def add_history_item(path: Path, text: str, max_items: int = MAX_HISTORY) -> list[str]:
+    # Insert a new clipboard entry at the front, deduplicate, and enforce size limit
     text = text.rstrip("\n")
     if not text:
         return load_history(path)
     history = load_history(path)
+    # Don't add a duplicate of the most recent entry
     if history and history[0] == text:
         return history
+    # Prepend new item, remove any older duplicates
     history = [text] + [item for item in history if item != text]
     history = history[:max_items]
     save_history(path, history)
@@ -85,10 +98,12 @@ def add_history_item(path: Path, text: str, max_items: int = MAX_HISTORY) -> lis
 
 
 def format_menu_items(history: Iterable[str]) -> list[str]:
+    # Flatten multi-line clipboard entries into single lines for the menu launcher
     return [item.replace("\n", " ") for item in history]
 
 
 def pick_item(menu_lines: Iterable[str]) -> str | None:
+    # Show an interactive picker using the first available launcher (wofi/rofi/dmenu)
     for launcher in MENU_COMMANDS:
         if shutil.which(launcher):
             if launcher == "wofi":
@@ -104,12 +119,14 @@ def pick_item(menu_lines: Iterable[str]) -> str | None:
 
 
 def print_history(history: list[str]) -> None:
+    # Print numbered history entries (used by the 'list' command)
     for index, item in enumerate(history, start=1):
         short = item.replace("\n", " ")
         print(f"{index}: {short}")
 
 
 def watch_clipboard(path: Path, max_items: int, interval: float = 0.5) -> None:
+    # Background loop: poll the clipboard every 500ms and save new entries
     last_value = read_clipboard()
     add_history_item(path, last_value, max_items)
     while True:
